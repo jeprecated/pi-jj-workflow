@@ -189,6 +189,24 @@ function diffSummaryHasChanges(diffSummary: string | undefined): boolean {
 	return (diffSummary ?? "").trim().length > 0;
 }
 
+function diffSummaryChangedFileCount(diffSummary: string | undefined): number {
+	return (diffSummary ?? "")
+		.split(/\r?\n/g)
+		.map((line) => line.trim())
+		.filter(Boolean).length;
+}
+
+function pluralize(count: number, singular: string, plural = `${singular}s`): string {
+	return `${count} ${count === 1 ? singular : plural}`;
+}
+
+function jjFooterStatus(diffSummary: string | undefined): string {
+	const changedFileCount = diffSummaryChangedFileCount(diffSummary);
+	return changedFileCount > 0
+		? `jj: uncommitted changes (${pluralize(changedFileCount, "file")})`
+		: "jj: clean (no working-copy changes)";
+}
+
 function jjAutoCommitReminderPrompt(): string {
 	return JJ_AUTO_COMMIT_REMINDER_PROMPT;
 }
@@ -503,9 +521,10 @@ export default function jjWorkflowExtension(pi: ExtensionAPI) {
 				ctx.ui.setStatus("jj", undefined);
 				return;
 			}
-			const hasChanges = diffSummary !== undefined ? diffSummaryHasChanges(diffSummary) : await jjHasChanges(pi).catch(() => false);
+			const currentDiffSummary = diffSummary !== undefined ? diffSummary : await jjDiffSummary(pi).catch(() => undefined);
+			const hasChanges = diffSummaryHasChanges(currentDiffSummary);
 			if (!hasChanges) remindedChangeFingerprints.clear();
-			ctx.ui.setStatus("jj", hasChanges ? "jj: changes" : "jj: clean");
+			ctx.ui.setStatus("jj", jjFooterStatus(currentDiffSummary));
 		} finally {
 			statusUpdateInFlight = false;
 		}
@@ -670,7 +689,10 @@ export const __test__ = {
 	jjFallbackSummaryFingerprint,
 	normalizeDiffForFingerprint,
 	messageLooksErrored,
+	diffSummaryChangedFileCount,
 	diffSummaryHasChanges,
+	jjFooterStatus,
+	pluralize,
 	stringLooksLikeServiceOverload,
 	textFromContentBlocks,
 	jjFixConflictsPrompt,

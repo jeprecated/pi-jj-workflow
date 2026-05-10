@@ -7,7 +7,7 @@ It helps keep agents on the jj workflow by:
 - injecting jj workflow guidance into agent context when Pi is inside a jj repo
 - blocking direct `git` commands in jj repos, while allowing `jj git ...` interop
 - warning before Nix commands when the jj working copy has unsnapshotted changes
-- showing a `jj` footer status (`jj: clean` or `jj: changes`)
+- showing an explicit `jj` footer status (`jj: clean (no working-copy changes)` or `jj: uncommitted changes (N files)`)
 - reminding the agent to inspect and commit remaining jj working-copy changes before finishing
 - adding helper commands for status, logs, describing stacks, conflict fixing, and Nix snapshots
 
