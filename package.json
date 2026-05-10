@@ -1,0 +1,49 @@
+{
+  "name": "pi-jj-workflow",
+  "version": "0.1.0",
+  "description": "Pi extension that enforces and assists Jujutsu (jj) workflows in jj repositories.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Jordan Munch O'Hare",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/ohare93/pi-jj-workflow.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ohare93/pi-jj-workflow/issues"
+  },
+  "homepage": "https://github.com/ohare93/pi-jj-workflow#readme",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "pi-extension",
+    "jj",
+    "jujutsu",
+    "vcs",
+    "workflow"
+  ],
+  "pi": {
+    "extensions": [
+      "./extensions"
+    ]
+  },
+  "files": [
+    "extensions",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "^0.74.0",
+    "@types/node": "^24.3.0",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20.6.0"
+  }
+}
