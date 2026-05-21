@@ -1,5 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
 
 import { __test__ as jjWorkflow } from "../extensions/jj-workflow.ts";
 
@@ -101,4 +105,42 @@ test("jj auto-commit reminder prompt steers the agent to use jj commit", () => {
 	assert.match(prompt, /jj commit -m/);
 	assert.match(prompt, /jj status --no-pager/);
 	assert.doesNotMatch(prompt, /git commit/);
+});
+
+test("print mode does not report stale ctx after agent_end async status work", (t) => {
+	const hasPi = spawnSync("pi", ["--version"], { encoding: "utf8" });
+	if (hasPi.error || hasPi.status !== 0) t.skip("pi executable is not available");
+
+	const cwd = mkdtempSync(join(tmpdir(), "pi-jj-workflow-print-"));
+	const piHome = mkdtempSync(join(tmpdir(), "pi-jj-workflow-home-"));
+	const extensionPath = resolve("extensions", "jj-workflow.ts");
+	const result = spawnSync(
+		"pi",
+		[
+			"--offline",
+			"--no-session",
+			"--no-context-files",
+			"--no-skills",
+			"--no-themes",
+			"--no-extensions",
+			"-e",
+			extensionPath,
+			"-p",
+			"print exactly: ok",
+		],
+		{
+			cwd,
+			encoding: "utf8",
+			env: {
+				...process.env,
+				PI_CODING_AGENT_DIR: piHome,
+				PI_OFFLINE: "1",
+				MCP_DIRECT_TOOLS: "__none__",
+			},
+		},
+	);
+
+	assert.equal(result.status, 0, result.stderr || result.stdout);
+	assert.match(result.stdout, /ok/);
+	assert.doesNotMatch(result.stderr, /stale after session replacement or reload/);
 });

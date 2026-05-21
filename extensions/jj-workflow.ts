@@ -200,6 +200,14 @@ function pluralize(count: number, singular: string, plural = `${singular}s`): st
 	return `${count} ${count === 1 ? singular : plural}`;
 }
 
+function hasUsableUI(ctx: Pick<ExtensionContext, "hasUI">): boolean {
+	try {
+		return ctx.hasUI;
+	} catch {
+		return false;
+	}
+}
+
 function jjFooterStatus(diffSummary: string | undefined): string {
 	const changedFileCount = diffSummaryChangedFileCount(diffSummary);
 	return changedFileCount > 0
@@ -474,7 +482,12 @@ export default function jjWorkflowExtension(pi: ExtensionAPI) {
 		});
 	}
 
-	async function maybeSendAutoCommitReminder(ctx: ExtensionContext, options: { agentErrored?: boolean; diffSummary?: string; diffForFingerprint?: string; repoRoot?: string } = {}) {
+	async function maybeSendAutoCommitReminder(ctx: ExtensionContext, options: { agentErrored?: boolean; diffSummary?: string; diffForFingerprint?: string; repoRoot?: string; hasUI?: boolean } = {}) {
+		// In print/json modes, Pi may invalidate the event ctx while awaited work is
+		// still unwinding after agent_end. Capture the mode before any await and do
+		// not touch ctx again when there is no UI to receive a reminder anyway.
+		const hasUI = options.hasUI ?? hasUsableUI(ctx);
+		if (!hasUI) return;
 		if (reminderCheckInFlight) return;
 		reminderCheckInFlight = true;
 		try {
@@ -512,19 +525,20 @@ export default function jjWorkflowExtension(pi: ExtensionAPI) {
 		}
 	}
 
-	async function updateStatus(ctx: ExtensionContext, diffSummary?: string, repoRoot?: string) {
+	async function updateStatus(ctx: ExtensionContext, diffSummary?: string, repoRoot?: string, options: { hasUI?: boolean } = {}) {
+		const hasUI = options.hasUI ?? hasUsableUI(ctx);
 		if (statusUpdateInFlight) return;
 		statusUpdateInFlight = true;
 		try {
 			active = repoRoot !== undefined || (await inJjRepo(pi).catch(() => false));
 			if (!active) {
-				ctx.ui.setStatus("jj", undefined);
+				if (hasUI) ctx.ui.setStatus("jj", undefined);
 				return;
 			}
 			const currentDiffSummary = diffSummary !== undefined ? diffSummary : await jjDiffSummary(pi).catch(() => undefined);
 			const hasChanges = diffSummaryHasChanges(currentDiffSummary);
 			if (!hasChanges) remindedChangeFingerprints.clear();
-			ctx.ui.setStatus("jj", jjFooterStatus(currentDiffSummary));
+			if (hasUI) ctx.ui.setStatus("jj", jjFooterStatus(currentDiffSummary));
 		} finally {
 			statusUpdateInFlight = false;
 		}
@@ -537,10 +551,12 @@ export default function jjWorkflowExtension(pi: ExtensionAPI) {
 	});
 
 	pi.on("agent_end", async (event, ctx) => {
+		const hasUI = hasUsableUI(ctx);
+		if (!hasUI) return;
 		const repoRoot = await jjRepoRoot(pi).catch(() => undefined);
 		const diffSummary = repoRoot !== undefined ? await jjDiffSummary(pi).catch(() => undefined) : undefined;
-		await updateStatus(ctx, diffSummary, repoRoot);
-		await maybeSendAutoCommitReminder(ctx, { agentErrored: agentEndLooksErrored(event), diffSummary, repoRoot });
+		await updateStatus(ctx, diffSummary, repoRoot, { hasUI });
+		await maybeSendAutoCommitReminder(ctx, { agentErrored: agentEndLooksErrored(event), diffSummary, repoRoot, hasUI });
 	});
 
 	pi.on("before_agent_start", async (event) => {
@@ -693,6 +709,7 @@ export const __test__ = {
 	diffSummaryHasChanges,
 	jjFooterStatus,
 	pluralize,
+	hasUsableUI,
 	stringLooksLikeServiceOverload,
 	textFromContentBlocks,
 	jjFixConflictsPrompt,
