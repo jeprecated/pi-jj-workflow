@@ -143,6 +143,7 @@ Use jj equivalents instead. `jj git fetch` and `jj git push` are allowed for rem
 ```sh
 npm install
 npm run typecheck
+npm test
 pi -e ./
 ```
 
