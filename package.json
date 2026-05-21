@@ -7,12 +7,12 @@
   "author": "Jordan Munch O'Hare",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/ohare93/pi-jj-workflow.git"
+    "url": "git+ssh://git@github.com/jeprecated/pi-jj-workflow.git"
   },
   "bugs": {
-    "url": "https://github.com/ohare93/pi-jj-workflow/issues"
+    "url": "https://github.com/jeprecated/pi-jj-workflow/issues"
   },
-  "homepage": "https://github.com/ohare93/pi-jj-workflow#readme",
+  "homepage": "https://github.com/jeprecated/pi-jj-workflow#readme",
   "keywords": [
     "pi-package",
     "pi",

@@ -16,7 +16,7 @@ It helps keep agents on the jj workflow by:
 From git:
 
 ```sh
-pi install git:github.com:ohare93/pi-jj-workflow
+pi install git:github.com:jeprecated/pi-jj-workflow
 ```
 
 For local development:
