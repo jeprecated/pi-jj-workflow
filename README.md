@@ -8,7 +8,7 @@ It helps keep agents on the jj workflow by:
 - blocking direct `git` commands in jj repos, while allowing `jj git ...` interop
 - warning before Nix commands when the jj working copy has unsnapshotted changes
 - showing an explicit `jj` footer status (`jj: clean (no working-copy changes)` or `jj: uncommitted changes (N files)`)
-- reminding the agent to inspect and commit remaining jj working-copy changes before finishing
+- optionally reminding the agent to inspect and commit remaining jj working-copy changes before finishing
 - adding helper commands for status, logs, describing stacks, conflict fixing, and Nix snapshots
 
 ## Install
@@ -85,7 +85,7 @@ Project config lives at:
 .pi/jj-workflow.json
 ```
 
-Example:
+Example to enable the agent-end commit reminder:
 
 ```json
 {
@@ -93,7 +93,7 @@ Example:
 }
 ```
 
-`autoCommitReminder` defaults to `true`.
+`autoCommitReminder` defaults to `false`.
 
 ## Environment variables
 
@@ -112,7 +112,7 @@ PI_JJ_COMMIT_REMINDER=0 pi
 
 ## CLI flag
 
-Disable the commit reminder for a Pi invocation:
+Disable the commit reminder for a Pi invocation when it is enabled by config or environment:
 
 ```sh
 pi --no-jj-commit-reminder

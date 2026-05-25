@@ -17,7 +17,7 @@ const AUTO_COMMIT_REMINDER_ENV = "PI_JJ_AUTO_COMMIT_REMINDER";
 const LEGACY_AUTO_COMMIT_REMINDER_ENV = "PI_JJ_COMMIT_REMINDER";
 
 const DEFAULT_JJ_WORKFLOW_CONFIG: JjWorkflowConfig = {
-	autoCommitReminder: true,
+	autoCommitReminder: false,
 };
 
 const JJ_AUTO_COMMIT_REMINDER_PROMPT = `jj-workflow reminder: the repository still has uncommitted jj working-copy changes.
@@ -454,7 +454,7 @@ export default function jjWorkflowExtension(pi: ExtensionAPI) {
 	let configErrorNotice: string | undefined;
 
 	pi.registerFlag("no-jj-commit-reminder", {
-		description: "Disable the default-on jj commit reminder at agent end",
+		description: "Disable the jj commit reminder at agent end when enabled",
 		type: "boolean",
 		default: false,
 	});
@@ -640,7 +640,7 @@ export default function jjWorkflowExtension(pi: ExtensionAPI) {
 	});
 
 	pi.registerCommand("jj-commit-reminder", {
-		description: "Show or change the default-on jj commit reminder. Args: status|on|off|auto.",
+		description: "Show or change the default-off jj commit reminder. Args: status|on|off|auto.",
 		handler: async (args, ctx) => {
 			const command = args.trim().toLowerCase();
 			const loaded = reloadJjWorkflowConfig(ctx);
@@ -648,7 +648,7 @@ export default function jjWorkflowExtension(pi: ExtensionAPI) {
 			const envOverride = parseBooleanSetting(process.env[AUTO_COMMIT_REMINDER_ENV]) ?? parseBooleanSetting(process.env[LEGACY_AUTO_COMMIT_REMINDER_ENV]);
 
 			if (command === "" || command === "status") {
-				const configSource = loaded.exists ? `${loaded.path} (${loaded.config.autoCommitReminder ? "on" : "off"})` : `${loaded.path} not present (default on)`;
+				const configSource = loaded.exists ? `${loaded.path} (${loaded.config.autoCommitReminder ? "on" : "off"})` : `${loaded.path} not present (default off)`;
 				const runtimeSource = autoCommitReminderOverride === undefined ? "auto" : autoCommitReminderOverride ? "on" : "off";
 				const envSource = envOverride === undefined ? "unset" : envOverride ? "on" : "off";
 				ctx.ui.notify(`JJ commit reminder: ${autoCommitReminderEnabled() ? "on" : "off"}. Config: ${configSource}. Runtime: ${runtimeSource}. Env: ${envSource}. CLI disabled: ${cliDisabled ? "yes" : "no"}.`, "info");

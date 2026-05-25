@@ -7,12 +7,13 @@ import { spawnSync } from "node:child_process";
 
 import { __test__ as jjWorkflow } from "../extensions/jj-workflow.ts";
 
-test("jj auto-commit reminder defaults on when config is absent or empty", () => {
-	assert.equal(jjWorkflow.normalizeJjWorkflowConfig(undefined).autoCommitReminder, true);
-	assert.equal(jjWorkflow.normalizeJjWorkflowConfig({}).autoCommitReminder, true);
+test("jj auto-commit reminder defaults off when config is absent or empty", () => {
+	assert.equal(jjWorkflow.normalizeJjWorkflowConfig(undefined).autoCommitReminder, false);
+	assert.equal(jjWorkflow.normalizeJjWorkflowConfig({}).autoCommitReminder, false);
 });
 
-test("jj auto-commit reminder can be disabled by project config", () => {
+test("jj auto-commit reminder can be configured by project config", () => {
+	assert.equal(jjWorkflow.normalizeJjWorkflowConfig({ autoCommitReminder: true }).autoCommitReminder, true);
 	assert.equal(jjWorkflow.normalizeJjWorkflowConfig({ autoCommitReminder: false }).autoCommitReminder, false);
 });
 
